@@ -1,0 +1,102 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "konomi-industrial"
+version = "0.1.0"
+description = "ISA-compliant industrial automation engine"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "Konomi Team" }
+]
+keywords = [
+    "industrial",
+    "automation",
+    "isa-88",
+    "isa-95",
+    "isa-101",
+    "isa-18.2",
+    "packml",
+    "opc-ua",
+    "mqtt",
+    "scada",
+    "hmi",
+    "batch",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Manufacturing",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+    "Topic :: System :: Monitoring",
+]
+dependencies = []
+
+[project.optional-dependencies]
+full = [
+    "asyncua>=1.0.0",      # OPC-UA
+    "aiomqtt>=2.0.0",      # MQTT
+    "pymodbus>=3.5.0",     # Modbus
+    "fastapi>=0.109.0",    # REST API
+    "uvicorn>=0.27.0",     # ASGI server
+    "websockets>=12.0",    # WebSocket
+]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=4.1.0",
+    "mypy>=1.8.0",
+    "ruff>=0.1.0",
+]
+
+[project.scripts]
+konomi = "konomi_industrial.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/konomi/konomi-industrial"
+Documentation = "https://github.com/konomi/konomi-industrial#readme"
+Repository = "https://github.com/konomi/konomi-industrial"
+
+[tool.hatch.build.targets.wheel]
+packages = ["konomi_industrial"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["konomi_industrial/tests"]
+python_files = ["test_*.py"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # Pyflakes
+    "I",   # isort
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+]
+ignore = [
+    "E501",  # line too long (handled by formatter)
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
