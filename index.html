@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konomi Industrial Engine</title>
+    <link rel="stylesheet" href="assets/css/isa101.css">
+    <style>
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+        }
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            max-width: 800px;
+            width: 100%;
+            margin-bottom: 3rem;
+        }
+        .nav-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .nav-card:hover {
+            background: var(--bg-highlight);
+            border-color: var(--color-running);
+            transform: translateY(-2px);
+        }
+        .nav-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+        .nav-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin: 0;
+        }
+        .nav-card .level {
+            display: inline-block;
+            background: var(--bg-main);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+        .standards {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        .standard-badge {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+        .footer-links a:hover {
+            color: var(--color-running);
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <div class="logo">🏭</div>
+        <h1>Konomi Industrial Engine</h1>
+        <p class="tagline">ISA-Compliant Industrial Automation Framework</p>
+
+        <div class="standards">
+            <span class="standard-badge">ISA-88 Batch</span>
+            <span class="standard-badge">ISA-95 Integration</span>
+            <span class="standard-badge">ISA-101 HMI</span>
+            <span class="standard-badge">ISA-18.2 Alarms</span>
+            <span class="standard-badge">PackML States</span>
+        </div>
+
+        <nav class="nav-grid">
+            <a href="pages/overview.html" class="nav-card">
+                <span class="level">L1</span>
+                <h3>Plant Overview</h3>
+                <p>Enterprise-wide view of all sites and areas</p>
+            </a>
+            <a href="pages/area.html" class="nav-card">
+                <span class="level">L2</span>
+                <h3>Area View</h3>
+                <p>Process area with equipment units</p>
+            </a>
+            <a href="pages/faceplate.html" class="nav-card">
+                <span class="level">L3</span>
+                <h3>Unit Faceplate</h3>
+                <p>Individual unit control interface</p>
+            </a>
+            <a href="pages/alarms.html" class="nav-card">
+                <span class="level">MGT</span>
+                <h3>Alarm Summary</h3>
+                <p>Active alarms and acknowledgment</p>
+            </a>
+            <a href="pages/trends.html" class="nav-card">
+                <span class="level">L5</span>
+                <h3>Trends</h3>
+                <p>Historical data visualization</p>
+            </a>
+            <a href="pages/batch.html" class="nav-card">
+                <span class="level">BATCH</span>
+                <h3>Batch Control</h3>
+                <p>Recipe execution and monitoring</p>
+            </a>
+        </nav>
+
+        <div class="footer-links">
+            <a href="CHANGELOG.md">Changelog</a>
+            <a href="pages/docs.html">Documentation</a>
+            <a href="https://github.com/teslasolar/Promptka">GitHub</a>
+        </div>
+    </div>
+
+    <script src="assets/js/simulator.js"></script>
+</body>
+</html>

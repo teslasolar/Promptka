@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Overview | Konomi HMI</title>
+    <link rel="stylesheet" href="../assets/css/isa101.css">
+    <style>
+        .site-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+        }
+        .site-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .site-header {
+            background: var(--bg-highlight);
+            padding: var(--spacing-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .site-name {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        .site-body {
+            padding: var(--spacing-md);
+        }
+        .area-list {
+            list-style: none;
+        }
+        .area-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+        .area-item:hover {
+            background: var(--bg-highlight);
+            margin: 0 calc(-1 * var(--spacing-md));
+            padding-left: var(--spacing-md);
+            padding-right: var(--spacing-md);
+        }
+        .area-item:last-child {
+            border-bottom: none;
+        }
+        .area-name {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        .area-stats {
+            display: flex;
+            gap: var(--spacing-md);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .stat-running { color: var(--color-running); }
+        .stat-fault { color: var(--color-fault); }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+        .kpi-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: var(--spacing-md);
+            text-align: center;
+        }
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 500;
+            margin-bottom: var(--spacing-xs);
+        }
+        .kpi-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        @media (max-width: 768px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="hmi-container">
+        <header class="hmi-header">
+            <h1>🏭 Plant Overview</h1>
+            <nav class="hmi-nav">
+                <a href="../index.html">Home</a>
+                <a href="overview.html" class="active">Overview</a>
+                <a href="area.html">Area</a>
+                <a href="alarms.html">Alarms</a>
+                <a href="trends.html">Trends</a>
+            </nav>
+        </header>
+
+        <main class="hmi-main">
+            <div class="breadcrumb">
+                <a href="../index.html">🏠</a>
+                <span class="breadcrumb-sep">›</span>
+                <span>Enterprise</span>
+                <span class="breadcrumb-sep">›</span>
+                <span>All Sites</span>
+            </div>
+
+            <!-- KPIs -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-value text-success" id="kpi-running">4</div>
+                    <div class="kpi-label">Units Running</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="kpi-idle">2</div>
+                    <div class="kpi-label">Units Idle</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value text-danger" id="kpi-alarms">1</div>
+                    <div class="kpi-label">Active Alarms</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-value" id="kpi-batches">2</div>
+                    <div class="kpi-label">Batches Active</div>
+                </div>
+            </div>
+
+            <!-- Sites -->
+            <div class="site-grid">
+                <div class="site-card">
+                    <div class="site-header">
+                        <span class="site-name">🏭 Plant 1 - Main Facility</span>
+                        <span class="equipment-state running">ONLINE</span>
+                    </div>
+                    <div class="site-body">
+                        <ul class="area-list">
+                            <li class="area-item" onclick="location.href='area.html'">
+                                <span class="area-name">
+                                    <span class="status-dot"></span>
+                                    Process Area 1
+                                </span>
+                                <span class="area-stats">
+                                    <span class="stat-running">3 running</span>
+                                    <span>1 idle</span>
+                                </span>
+                            </li>
+                            <li class="area-item" onclick="location.href='area.html?area=2'">
+                                <span class="area-name">
+                                    <span class="status-dot"></span>
+                                    Packaging Area
+                                </span>
+                                <span class="area-stats">
+                                    <span class="stat-running">2 running</span>
+                                    <span>2 idle</span>
+                                </span>
+                            </li>
+                            <li class="area-item" onclick="location.href='area.html?area=3'">
+                                <span class="area-name">
+                                    <span class="status-dot warning"></span>
+                                    Utilities
+                                </span>
+                                <span class="area-stats">
+                                    <span class="stat-running">1 running</span>
+                                    <span class="stat-fault">1 alarm</span>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="site-card">
+                    <div class="site-header">
+                        <span class="site-name">🏭 Plant 2 - Secondary</span>
+                        <span class="equipment-state idle">STANDBY</span>
+                    </div>
+                    <div class="site-body">
+                        <ul class="area-list">
+                            <li class="area-item">
+                                <span class="area-name">
+                                    <span class="status-dot" style="background: var(--color-stopped)"></span>
+                                    Production Line A
+                                </span>
+                                <span class="area-stats">
+                                    <span>4 stopped</span>
+                                </span>
+                            </li>
+                            <li class="area-item">
+                                <span class="area-name">
+                                    <span class="status-dot" style="background: var(--color-maint)"></span>
+                                    Production Line B
+                                </span>
+                                <span class="area-stats">
+                                    <span style="color: var(--color-maint)">Maintenance</span>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Status Panel -->
+            <div class="panel mt-2">
+                <div class="panel-header">
+                    <span class="panel-title">System Status</span>
+                </div>
+                <div class="panel-body">
+                    <div class="grid-4">
+                        <div class="status-item">
+                            <span class="status-dot"></span>
+                            <span>OPC-UA Server</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-dot"></span>
+                            <span>MQTT Broker</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-dot"></span>
+                            <span>Historian</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-dot"></span>
+                            <span>Alarm Server</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="hmi-footer">
+            <div class="status-bar">
+                <span class="status-item">
+                    <span class="status-dot"></span>
+                    Connected
+                </span>
+                <span id="clock">--:--:--</span>
+            </div>
+            <div>Konomi Industrial Engine v0.1.0</div>
+        </footer>
+    </div>
+
+    <script src="../assets/js/simulator.js"></script>
+    <script>
+        // Update clock
+        setInterval(() => {
+            document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+        }, 1000);
+
+        // Update KPIs from simulator
+        function updateKPIs() {
+            const equipment = simulator.getAllEquipment();
+            const running = equipment.filter(e => e.state === 'execute').length;
+            const idle = equipment.filter(e => e.state === 'idle' || e.state === 'stopped').length;
+            const alarms = simulator.getActiveAlarms().length;
+
+            document.getElementById('kpi-running').textContent = running;
+            document.getElementById('kpi-idle').textContent = idle;
+            document.getElementById('kpi-alarms').textContent = alarms;
+        }
+
+        updateKPIs();
+        setInterval(updateKPIs, 2000);
+    </script>
+</body>
+</html>

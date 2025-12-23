@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Area View | Konomi HMI</title>
+    <link rel="stylesheet" href="../assets/css/isa101.css">
+    <style>
+        .process-view {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: var(--spacing-lg);
+        }
+        .process-graphic {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: var(--spacing-lg);
+            min-height: 500px;
+            position: relative;
+        }
+        .equipment-layout {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: var(--spacing-lg);
+        }
+        .eq-unit {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .eq-unit:hover {
+            transform: scale(1.05);
+        }
+        .eq-graphic {
+            width: 100px;
+            height: 120px;
+            border: 3px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-main);
+            margin-bottom: var(--spacing-sm);
+            position: relative;
+        }
+        .eq-graphic.running { border-color: var(--color-running); }
+        .eq-graphic.stopped { border-color: var(--color-stopped); }
+        .eq-graphic.fault { border-color: var(--color-fault); animation: fault-blink 1s infinite; }
+        .eq-graphic.idle { border-color: var(--color-normal); }
+        @keyframes fault-blink {
+            50% { border-color: var(--bg-main); }
+        }
+        .eq-icon { font-size: 2rem; }
+        .eq-value {
+            font-family: 'Consolas', monospace;
+            font-size: 1.1rem;
+            margin-top: var(--spacing-xs);
+        }
+        .eq-name { font-weight: 500; }
+        .eq-state {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        .pipe {
+            position: absolute;
+            background: var(--border);
+        }
+        .pipe-h {
+            height: 4px;
+            top: 50%;
+        }
+        .pipe-v {
+            width: 4px;
+            left: 50%;
+        }
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        .tag-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .tag-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--spacing-sm) 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .tag-path {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        .tag-value {
+            font-family: 'Consolas', monospace;
+        }
+        @media (max-width: 900px) {
+            .process-view {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hmi-container">
+        <header class="hmi-header">
+            <h1>📊 Process Area 1</h1>
+            <nav class="hmi-nav">
+                <a href="../index.html">Home</a>
+                <a href="overview.html">Overview</a>
+                <a href="area.html" class="active">Area</a>
+                <a href="alarms.html">Alarms</a>
+                <a href="trends.html">Trends</a>
+            </nav>
+        </header>
+
+        <main class="hmi-main">
+            <div class="breadcrumb">
+                <a href="../index.html">🏠</a>
+                <span class="breadcrumb-sep">›</span>
+                <a href="overview.html">Plant 1</a>
+                <span class="breadcrumb-sep">›</span>
+                <span>Process Area 1</span>
+            </div>
+
+            <div class="process-view">
+                <div class="process-graphic">
+                    <div class="equipment-layout">
+                        <!-- Tank -->
+                        <div class="eq-unit" onclick="location.href='faceplate.html?eq=Tank1'">
+                            <div class="eq-graphic idle" id="eq-tank1">
+                                <span class="eq-icon">🛢️</span>
+                                <span class="eq-value"><span data-tag="Plant1/Area1/Tank1/Level/PV">--</span>%</span>
+                            </div>
+                            <div class="eq-name">Feed Tank</div>
+                            <div class="eq-state" id="tank1-state">IDLE</div>
+                        </div>
+
+                        <!-- Pump -->
+                        <div class="eq-unit" onclick="location.href='faceplate.html?eq=Pump1'">
+                            <div class="eq-graphic running" id="eq-pump1">
+                                <span class="eq-icon">⚙️</span>
+                                <span class="eq-value">ON</span>
+                            </div>
+                            <div class="eq-name">Transfer Pump</div>
+                            <div class="eq-state" id="pump1-state">RUNNING</div>
+                        </div>
+
+                        <!-- Reactor -->
+                        <div class="eq-unit" onclick="location.href='faceplate.html'">
+                            <div class="eq-graphic running" id="eq-reactor1">
+                                <span class="eq-icon">🔬</span>
+                                <span class="eq-value"><span data-tag="Plant1/Area1/Reactor1/Temperature/PV">--</span>°C</span>
+                            </div>
+                            <div class="eq-name">Reactor 1</div>
+                            <div class="eq-state" id="reactor1-state">EXECUTE</div>
+                        </div>
+
+                        <!-- Valve -->
+                        <div class="eq-unit" onclick="location.href='faceplate.html?eq=Valve1'">
+                            <div class="eq-graphic running" id="eq-valve1">
+                                <span class="eq-icon">🔧</span>
+                                <span class="eq-value"><span data-tag="Plant1/Area1/Valve1/Position">--</span>%</span>
+                            </div>
+                            <div class="eq-name">Outlet Valve</div>
+                            <div class="eq-state" id="valve1-state">OPEN</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="side-panel">
+                    <!-- Area Summary -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title">Area Summary</span>
+                        </div>
+                        <div class="panel-body">
+                            <div class="flex flex-between mb-1">
+                                <span class="text-muted">Units Running</span>
+                                <span class="text-success">3</span>
+                            </div>
+                            <div class="flex flex-between mb-1">
+                                <span class="text-muted">Units Idle</span>
+                                <span>1</span>
+                            </div>
+                            <div class="flex flex-between mb-1">
+                                <span class="text-muted">Active Alarms</span>
+                                <span class="text-danger" id="area-alarms">0</span>
+                            </div>
+                            <div class="flex flex-between">
+                                <span class="text-muted">Active Batch</span>
+                                <span>BATCH-001</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key Tags -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title">Key Process Values</span>
+                        </div>
+                        <div class="panel-body tag-list">
+                            <div class="tag-row">
+                                <div>
+                                    <div>Reactor Temp</div>
+                                    <div class="tag-path">Reactor1/Temperature</div>
+                                </div>
+                                <div class="tag-value"><span data-tag="Plant1/Area1/Reactor1/Temperature/PV">--</span> °C</div>
+                            </div>
+                            <div class="tag-row">
+                                <div>
+                                    <div>Reactor Pressure</div>
+                                    <div class="tag-path">Reactor1/Pressure</div>
+                                </div>
+                                <div class="tag-value"><span data-tag="Plant1/Area1/Reactor1/Pressure/PV">--</span> bar</div>
+                            </div>
+                            <div class="tag-row">
+                                <div>
+                                    <div>Reactor Level</div>
+                                    <div class="tag-path">Reactor1/Level</div>
+                                </div>
+                                <div class="tag-value"><span data-tag="Plant1/Area1/Reactor1/Level/PV">--</span> %</div>
+                            </div>
+                            <div class="tag-row">
+                                <div>
+                                    <div>Feed Tank Level</div>
+                                    <div class="tag-path">Tank1/Level</div>
+                                </div>
+                                <div class="tag-value"><span data-tag="Plant1/Area1/Tank1/Level/PV">--</span> %</div>
+                            </div>
+                            <div class="tag-row">
+                                <div>
+                                    <div>Agitator Speed</div>
+                                    <div class="tag-path">Reactor1/Agitator</div>
+                                </div>
+                                <div class="tag-value"><span data-tag="Plant1/Area1/Reactor1/Agitator/Speed/PV">--</span> RPM</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title">Quick Actions</span>
+                        </div>
+                        <div class="panel-body">
+                            <button class="btn btn-start" style="width: 100%; margin-bottom: var(--spacing-sm);">
+                                ▶ Start Area
+                            </button>
+                            <button class="btn btn-stop" style="width: 100%;">
+                                ⏹ Stop Area
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="hmi-footer">
+            <div class="status-bar">
+                <span class="status-item">
+                    <span class="status-dot"></span>
+                    Connected
+                </span>
+                <span id="clock">--:--:--</span>
+            </div>
+            <div>Process Area 1 | Plant 1</div>
+        </footer>
+    </div>
+
+    <script src="../assets/js/simulator.js"></script>
+    <script>
+        setInterval(() => {
+            document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+        }, 1000);
+
+        // Update equipment states
+        function updateEquipment() {
+            const equipment = simulator.getAllEquipment();
+
+            equipment.forEach(eq => {
+                const name = eq.path.split('/').pop();
+                const graphic = document.getElementById(`eq-${name.toLowerCase()}`);
+                const stateEl = document.getElementById(`${name.toLowerCase()}-state`);
+
+                if (graphic) {
+                    graphic.className = `eq-graphic ${eq.state === 'execute' ? 'running' : eq.state}`;
+                }
+                if (stateEl) {
+                    stateEl.textContent = eq.state.toUpperCase();
+                }
+            });
+
+            // Update alarm count
+            document.getElementById('area-alarms').textContent = simulator.getActiveAlarms().length;
+        }
+
+        updateEquipment();
+        setInterval(updateEquipment, 1000);
+    </script>
+</body>
+</html>

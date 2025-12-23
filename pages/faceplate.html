@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit Faceplate | Konomi HMI</title>
+    <link rel="stylesheet" href="../assets/css/isa101.css">
+    <style>
+        .faceplate-view {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: var(--spacing-lg);
+        }
+        .faceplate-main {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        .faceplate-header-large {
+            background: var(--bg-highlight);
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .faceplate-icon {
+            font-size: 3rem;
+            margin-right: var(--spacing-md);
+        }
+        .faceplate-info h2 {
+            margin-bottom: var(--spacing-xs);
+        }
+        .faceplate-path {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .state-large {
+            font-size: 1.2rem;
+            padding: var(--spacing-sm) var(--spacing-lg);
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        .state-large.execute { background: var(--color-running); color: #fff; }
+        .state-large.idle { background: var(--color-normal); }
+        .state-large.held { background: var(--color-warning); color: #000; }
+        .state-large.stopped { background: var(--color-stopped); }
+        .state-large.aborted { background: var(--color-fault); color: #fff; }
+
+        .pv-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+        }
+        .pv-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: var(--spacing-md);
+        }
+        .pv-card-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: var(--spacing-xs);
+        }
+        .pv-card-value {
+            font-family: 'Consolas', monospace;
+            font-size: 2rem;
+            font-weight: 500;
+        }
+        .pv-card-unit {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-left: var(--spacing-xs);
+        }
+        .pv-card-bar {
+            height: 4px;
+            background: var(--bg-panel);
+            border-radius: 2px;
+            margin-top: var(--spacing-sm);
+            overflow: hidden;
+        }
+        .pv-card-bar-fill {
+            height: 100%;
+            background: var(--color-running);
+            transition: width 0.3s;
+        }
+        .pv-card-bar-fill.warning { background: var(--color-warning); }
+        .pv-card-bar-fill.danger { background: var(--color-fault); }
+
+        .command-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-sm);
+        }
+        .cmd-btn {
+            padding: var(--spacing-md);
+            font-size: 1rem;
+        }
+
+        .trend-mini {
+            height: 200px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+        .trend-mini canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .alarm-badge {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            background: var(--color-fault);
+            color: #fff;
+            border-radius: 4px;
+            animation: alarm-blink 1s infinite;
+        }
+
+        @media (max-width: 900px) {
+            .faceplate-view {
+                grid-template-columns: 1fr;
+            }
+            .pv-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hmi-container">
+        <header class="hmi-header">
+            <h1>🔬 Reactor 1</h1>
+            <nav class="hmi-nav">
+                <a href="../index.html">Home</a>
+                <a href="overview.html">Overview</a>
+                <a href="area.html">Area</a>
+                <a href="alarms.html">Alarms</a>
+                <a href="trends.html">Trends</a>
+            </nav>
+        </header>
+
+        <main class="hmi-main">
+            <div class="breadcrumb">
+                <a href="../index.html">🏠</a>
+                <span class="breadcrumb-sep">›</span>
+                <a href="overview.html">Plant 1</a>
+                <span class="breadcrumb-sep">›</span>
+                <a href="area.html">Area 1</a>
+                <span class="breadcrumb-sep">›</span>
+                <span>Reactor 1</span>
+            </div>
+
+            <div class="faceplate-view">
+                <!-- Main Faceplate -->
+                <div class="faceplate-main">
+                    <div class="panel" style="overflow: hidden;">
+                        <div class="faceplate-header-large">
+                            <div class="flex flex-center">
+                                <span class="faceplate-icon">🔬</span>
+                                <div class="faceplate-info">
+                                    <h2>Reactor 1</h2>
+                                    <div class="faceplate-path">Plant1/Area1/Reactor1</div>
+                                </div>
+                            </div>
+                            <div class="state-large execute" id="unit-state">EXECUTE</div>
+                        </div>
+
+                        <div class="panel-body">
+                            <!-- Alarm Status -->
+                            <div id="alarm-status" style="margin-bottom: var(--spacing-md); display: none;">
+                                <div class="alarm-badge">
+                                    <span>⚠️</span>
+                                    <span id="alarm-message">Temperature High</span>
+                                </div>
+                            </div>
+
+                            <!-- Process Values -->
+                            <div class="pv-grid">
+                                <div class="pv-card">
+                                    <div class="pv-card-label">Temperature</div>
+                                    <div>
+                                        <span class="pv-card-value" data-tag="Plant1/Area1/Reactor1/Temperature/PV">--</span>
+                                        <span class="pv-card-unit">°C</span>
+                                    </div>
+                                    <div class="pv-card-bar">
+                                        <div class="pv-card-bar-fill" id="temp-bar" style="width: 30%"></div>
+                                    </div>
+                                </div>
+                                <div class="pv-card">
+                                    <div class="pv-card-label">Pressure</div>
+                                    <div>
+                                        <span class="pv-card-value" data-tag="Plant1/Area1/Reactor1/Pressure/PV">--</span>
+                                        <span class="pv-card-unit">bar</span>
+                                    </div>
+                                    <div class="pv-card-bar">
+                                        <div class="pv-card-bar-fill" id="pressure-bar" style="width: 25%"></div>
+                                    </div>
+                                </div>
+                                <div class="pv-card">
+                                    <div class="pv-card-label">Level</div>
+                                    <div>
+                                        <span class="pv-card-value" data-tag="Plant1/Area1/Reactor1/Level/PV">--</span>
+                                        <span class="pv-card-unit">%</span>
+                                    </div>
+                                    <div class="pv-card-bar">
+                                        <div class="pv-card-bar-fill" id="level-bar" style="width: 65%"></div>
+                                    </div>
+                                </div>
+                                <div class="pv-card">
+                                    <div class="pv-card-label">Agitator Speed</div>
+                                    <div>
+                                        <span class="pv-card-value" data-tag="Plant1/Area1/Reactor1/Agitator/Speed/PV">--</span>
+                                        <span class="pv-card-unit">RPM</span>
+                                    </div>
+                                    <div class="pv-card-bar">
+                                        <div class="pv-card-bar-fill" id="speed-bar" style="width: 60%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Setpoints -->
+                            <div class="mt-2">
+                                <h3 class="mb-1">Setpoints</h3>
+                                <div class="sp-entry">
+                                    <label>Temperature SP</label>
+                                    <input type="number" value="80" min="20" max="150" step="1">
+                                    <span class="text-muted">°C</span>
+                                </div>
+                                <div class="sp-entry">
+                                    <label>Agitator Speed SP</label>
+                                    <input type="number" value="120" min="0" max="200" step="10">
+                                    <span class="text-muted">RPM</span>
+                                </div>
+                            </div>
+
+                            <!-- Mode Selector -->
+                            <div class="mt-2">
+                                <h3 class="mb-1">Operating Mode</h3>
+                                <div class="mode-selector">
+                                    <button class="active" id="mode-auto">AUTO</button>
+                                    <button id="mode-manual">MANUAL</button>
+                                    <button id="mode-maint">MAINT</button>
+                                </div>
+                            </div>
+
+                            <!-- Commands -->
+                            <div class="mt-2">
+                                <h3 class="mb-1">Commands</h3>
+                                <div class="command-panel">
+                                    <button class="btn cmd-btn btn-start" id="cmd-start" disabled>▶ START</button>
+                                    <button class="btn cmd-btn" id="cmd-hold">⏸ HOLD</button>
+                                    <button class="btn cmd-btn btn-stop" id="cmd-stop">⏹ STOP</button>
+                                    <button class="btn cmd-btn" id="cmd-reset" disabled>↻ RESET</button>
+                                    <button class="btn cmd-btn" id="cmd-abort" style="grid-column: span 2; border-color: var(--color-fault);">⚠ ABORT</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Side Info -->
+                <div>
+                    <!-- Mini Trend -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title">Temperature Trend (10 min)</span>
+                            <a href="trends.html" class="text-muted">Full Trend →</a>
+                        </div>
+                        <div class="panel-body">
+                            <div class="trend-mini">
+                                <canvas id="trend-canvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Batch Info -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title">Active Batch</span>
+                        </div>
+                        <div class="panel-body">
+                            <div class="flex flex-between mb-1">
+                                <span class="text-muted">Batch ID</span>
+                                <span>BATCH-2024-001</span>
+                            </div>
+                            <div class="flex flex-between mb-1">
+                                <span class="text-muted">Recipe</span>
+                                <span>Demo Batch Process</span>
+                            </div>
+                            <div class="flex flex-between mb-1">
+                                <span class="text-muted">Current Phase</span>
+                                <span class="text-success">Heat</span>
+                            </div>
+                            <div class="flex flex-between mb-1">
+                                <span class="text-muted">Elapsed</span>
+                                <span id="batch-elapsed">00:15:42</span>
+                            </div>
+                            <button class="btn mt-1" style="width: 100%;" onclick="location.href='batch.html'">
+                                View Batch Details
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Recent Alarms -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <span class="panel-title">Recent Alarms</span>
+                        </div>
+                        <div class="panel-body" id="recent-alarms">
+                            <div class="text-muted text-center">No recent alarms</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="hmi-footer">
+            <div class="status-bar">
+                <span class="status-item">
+                    <span class="status-dot"></span>
+                    Connected
+                </span>
+                <span id="clock">--:--:--</span>
+            </div>
+            <div>Reactor 1 | Process Area 1 | Plant 1</div>
+        </footer>
+    </div>
+
+    <script src="../assets/js/simulator.js"></script>
+    <script>
+        setInterval(() => {
+            document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+        }, 1000);
+
+        // Equipment state
+        const eqPath = 'Plant1/Area1/Reactor1';
+
+        function updateState() {
+            const eq = simulator.getEquipment(eqPath);
+            if (eq) {
+                const stateEl = document.getElementById('unit-state');
+                stateEl.textContent = eq.state.toUpperCase();
+                stateEl.className = `state-large ${eq.state}`;
+
+                // Update button states
+                document.getElementById('cmd-start').disabled = !['idle', 'complete'].includes(eq.state);
+                document.getElementById('cmd-hold').disabled = eq.state !== 'execute';
+                document.getElementById('cmd-stop').disabled = ['stopped', 'aborted'].includes(eq.state);
+                document.getElementById('cmd-reset').disabled = !['complete', 'stopped', 'aborted'].includes(eq.state);
+            }
+
+            // Update bar charts
+            const temp = simulator.getTag('Plant1/Area1/Reactor1/Temperature/PV');
+            if (temp) {
+                const pct = ((temp.value - temp.min) / (temp.max - temp.min)) * 100;
+                const bar = document.getElementById('temp-bar');
+                bar.style.width = pct + '%';
+                bar.className = 'pv-card-bar-fill' + (pct > 80 ? ' danger' : pct > 60 ? ' warning' : '');
+            }
+
+            const pressure = simulator.getTag('Plant1/Area1/Reactor1/Pressure/PV');
+            if (pressure) {
+                document.getElementById('pressure-bar').style.width =
+                    ((pressure.value - pressure.min) / (pressure.max - pressure.min)) * 100 + '%';
+            }
+
+            const level = simulator.getTag('Plant1/Area1/Reactor1/Level/PV');
+            if (level) {
+                document.getElementById('level-bar').style.width =
+                    ((level.value - level.min) / (level.max - level.min)) * 100 + '%';
+            }
+
+            // Check alarms
+            const alarms = simulator.getActiveAlarms().filter(a => a.tag.includes('Reactor1'));
+            const alarmStatus = document.getElementById('alarm-status');
+            if (alarms.length > 0) {
+                alarmStatus.style.display = 'block';
+                document.getElementById('alarm-message').textContent = alarms[0].message;
+            } else {
+                alarmStatus.style.display = 'none';
+            }
+        }
+
+        // Command handlers
+        document.getElementById('cmd-start').onclick = () => simulator.executeCommand(eqPath, 'start');
+        document.getElementById('cmd-hold').onclick = () => simulator.executeCommand(eqPath, 'hold');
+        document.getElementById('cmd-stop').onclick = () => simulator.executeCommand(eqPath, 'stop');
+        document.getElementById('cmd-reset').onclick = () => simulator.executeCommand(eqPath, 'reset');
+        document.getElementById('cmd-abort').onclick = () => {
+            if (confirm('Are you sure you want to ABORT?')) {
+                simulator.executeCommand(eqPath, 'abort');
+            }
+        };
+
+        // Mode buttons
+        document.querySelectorAll('.mode-selector button').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.mode-selector button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            };
+        });
+
+        // Mini trend
+        const canvas = document.getElementById('trend-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function drawTrend() {
+            const history = simulator.getHistory('Plant1/Area1/Reactor1/Temperature/PV', 10);
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            const padding = 30;
+            const w = canvas.width - padding * 2;
+            const h = canvas.height - padding * 2;
+
+            ctx.fillStyle = '#1e1e1e';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Grid
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = padding + (h / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(canvas.width - padding, y);
+                ctx.stroke();
+            }
+
+            // Data line
+            if (history.length > 1) {
+                const minVal = 20, maxVal = 150;
+                ctx.strokeStyle = '#4caf50';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+
+                history.forEach((point, i) => {
+                    const x = padding + (w / (history.length - 1)) * i;
+                    const y = padding + h - ((point.value - minVal) / (maxVal - minVal)) * h;
+
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+            }
+
+            // Axis labels
+            ctx.fillStyle = '#999';
+            ctx.font = '10px Arial';
+            ctx.fillText('150°C', 2, padding + 4);
+            ctx.fillText('20°C', 2, canvas.height - padding + 4);
+        }
+
+        updateState();
+        drawTrend();
+        setInterval(updateState, 500);
+        setInterval(drawTrend, 2000);
+    </script>
+</body>
+</html>

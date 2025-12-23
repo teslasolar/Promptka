@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batch Control | Konomi HMI</title>
+    <link rel="stylesheet" href="../assets/css/isa101.css">
+    <style>
+        .batch-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: var(--spacing-lg);
+        }
+        .batch-list {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        .batch-item {
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+        .batch-item:hover {
+            background: var(--bg-highlight);
+        }
+        .batch-item.active {
+            background: var(--bg-highlight);
+            border-left: 3px solid var(--color-running);
+        }
+        .batch-id {
+            font-weight: 500;
+            margin-bottom: var(--spacing-xs);
+        }
+        .batch-recipe {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .batch-detail {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        .batch-header {
+            padding: var(--spacing-lg);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .batch-header h2 {
+            margin: 0;
+        }
+        .procedure-view {
+            padding: var(--spacing-lg);
+        }
+        .phase-timeline {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-lg);
+            overflow-x: auto;
+            padding: var(--spacing-sm) 0;
+        }
+        .phase-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 100px;
+        }
+        .phase-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-highlight);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--spacing-xs);
+        }
+        .phase-circle.complete {
+            background: var(--color-running);
+            border-color: var(--color-running);
+        }
+        .phase-circle.active {
+            border-color: var(--color-running);
+            animation: pulse 1.5s infinite;
+        }
+        .phase-circle.pending {
+            opacity: 0.5;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+        }
+        .phase-name {
+            font-size: 0.85rem;
+            text-align: center;
+        }
+        .phase-connector {
+            width: 40px;
+            height: 2px;
+            background: var(--border);
+            margin-bottom: 24px;
+        }
+        .phase-connector.complete {
+            background: var(--color-running);
+        }
+        .phase-detail {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: var(--spacing-lg);
+        }
+        .phase-progress {
+            height: 8px;
+            background: var(--bg-panel);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: var(--spacing-md) 0;
+        }
+        .phase-progress-bar {
+            height: 100%;
+            background: var(--color-running);
+            transition: width 0.5s;
+        }
+        .batch-params {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-md);
+        }
+        .param-item {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: var(--spacing-md);
+        }
+        .param-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xs);
+        }
+        .param-value {
+            font-family: 'Consolas', monospace;
+            font-size: 1.2rem;
+        }
+        .event-log {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .event-item {
+            display: flex;
+            gap: var(--spacing-md);
+            padding: var(--spacing-xs) 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        .event-time {
+            color: var(--text-secondary);
+            min-width: 80px;
+        }
+        @media (max-width: 900px) {
+            .batch-layout {
+                grid-template-columns: 1fr;
+            }
+            .batch-params {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hmi-container">
+        <header class="hmi-header">
+            <h1>🧪 Batch Control</h1>
+            <nav class="hmi-nav">
+                <a href="../index.html">Home</a>
+                <a href="overview.html">Overview</a>
+                <a href="area.html">Area</a>
+                <a href="alarms.html">Alarms</a>
+                <a href="trends.html">Trends</a>
+            </nav>
+        </header>
+
+        <main class="hmi-main">
+            <div class="breadcrumb">
+                <a href="../index.html">🏠</a>
+                <span class="breadcrumb-sep">›</span>
+                <span>Batch Control</span>
+            </div>
+
+            <div class="batch-layout">
+                <!-- Batch List -->
+                <div class="batch-list">
+                    <div class="panel-header">
+                        <span class="panel-title">Active Batches</span>
+                    </div>
+                    <div class="batch-item active">
+                        <div class="flex flex-between flex-center">
+                            <span class="batch-id">BATCH-2024-001</span>
+                            <span class="equipment-state running">RUNNING</span>
+                        </div>
+                        <div class="batch-recipe">Demo Batch Process</div>
+                    </div>
+                    <div class="batch-item">
+                        <div class="flex flex-between flex-center">
+                            <span class="batch-id">BATCH-2024-002</span>
+                            <span class="equipment-state idle">QUEUED</span>
+                        </div>
+                        <div class="batch-recipe">Standard Recipe A</div>
+                    </div>
+                    <div style="padding: var(--spacing-md);">
+                        <button class="btn btn-primary" style="width: 100%;">
+                            + New Batch
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Batch Detail -->
+                <div class="batch-detail">
+                    <div class="batch-header">
+                        <div>
+                            <h2>BATCH-2024-001</h2>
+                            <div class="text-muted">Demo Batch Process | Reactor 1</div>
+                        </div>
+                        <div class="flex gap-1">
+                            <button class="btn">⏸ Hold</button>
+                            <button class="btn btn-stop">⏹ Abort</button>
+                        </div>
+                    </div>
+
+                    <div class="procedure-view">
+                        <!-- Phase Timeline -->
+                        <h3 class="mb-1">Procedure Progress</h3>
+                        <div class="phase-timeline">
+                            <div class="phase-step">
+                                <div class="phase-circle complete">✓</div>
+                                <div class="phase-name">Fill</div>
+                            </div>
+                            <div class="phase-connector complete"></div>
+                            <div class="phase-step">
+                                <div class="phase-circle complete">✓</div>
+                                <div class="phase-name">Heat</div>
+                            </div>
+                            <div class="phase-connector complete"></div>
+                            <div class="phase-step">
+                                <div class="phase-circle active">3</div>
+                                <div class="phase-name">React</div>
+                            </div>
+                            <div class="phase-connector"></div>
+                            <div class="phase-step">
+                                <div class="phase-circle pending">4</div>
+                                <div class="phase-name">Cool</div>
+                            </div>
+                            <div class="phase-connector"></div>
+                            <div class="phase-step">
+                                <div class="phase-circle pending">5</div>
+                                <div class="phase-name">Drain</div>
+                            </div>
+                        </div>
+
+                        <!-- Current Phase -->
+                        <div class="phase-detail">
+                            <div class="flex flex-between flex-center mb-1">
+                                <h3>Current Phase: React</h3>
+                                <span class="equipment-state running">RUNNING</span>
+                            </div>
+                            <div class="phase-progress">
+                                <div class="phase-progress-bar" style="width: 65%;"></div>
+                            </div>
+                            <div class="flex flex-between text-muted">
+                                <span>Elapsed: 32:15</span>
+                                <span>65% Complete</span>
+                                <span>Remaining: ~17:00</span>
+                            </div>
+
+                            <div class="batch-params mt-2">
+                                <div class="param-item">
+                                    <div class="param-label">Target Temperature</div>
+                                    <div class="param-value">80.0 °C</div>
+                                </div>
+                                <div class="param-item">
+                                    <div class="param-label">Actual Temperature</div>
+                                    <div class="param-value"><span data-tag="Plant1/Area1/Reactor1/Temperature/PV">--</span> °C</div>
+                                </div>
+                                <div class="param-item">
+                                    <div class="param-label">Reaction Time</div>
+                                    <div class="param-value">50 min</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Batch Info -->
+                        <div class="grid-2 mt-2">
+                            <div class="panel">
+                                <div class="panel-header">
+                                    <span class="panel-title">Batch Information</span>
+                                </div>
+                                <div class="panel-body">
+                                    <div class="flex flex-between mb-1">
+                                        <span class="text-muted">Recipe</span>
+                                        <span>Demo Batch Process</span>
+                                    </div>
+                                    <div class="flex flex-between mb-1">
+                                        <span class="text-muted">Product</span>
+                                        <span>Widget A</span>
+                                    </div>
+                                    <div class="flex flex-between mb-1">
+                                        <span class="text-muted">Batch Size</span>
+                                        <span>100 kg</span>
+                                    </div>
+                                    <div class="flex flex-between mb-1">
+                                        <span class="text-muted">Started</span>
+                                        <span id="batch-start">10:15:00</span>
+                                    </div>
+                                    <div class="flex flex-between">
+                                        <span class="text-muted">Elapsed</span>
+                                        <span id="batch-elapsed">01:32:15</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="panel">
+                                <div class="panel-header">
+                                    <span class="panel-title">Event Log</span>
+                                </div>
+                                <div class="panel-body event-log">
+                                    <div class="event-item">
+                                        <span class="event-time">11:45:22</span>
+                                        <span>Phase React started</span>
+                                    </div>
+                                    <div class="event-item">
+                                        <span class="event-time">11:30:15</span>
+                                        <span>Phase Heat completed</span>
+                                    </div>
+                                    <div class="event-item">
+                                        <span class="event-time">11:15:00</span>
+                                        <span>Temperature setpoint reached: 80°C</span>
+                                    </div>
+                                    <div class="event-item">
+                                        <span class="event-time">10:45:30</span>
+                                        <span>Phase Heat started</span>
+                                    </div>
+                                    <div class="event-item">
+                                        <span class="event-time">10:45:28</span>
+                                        <span>Phase Fill completed</span>
+                                    </div>
+                                    <div class="event-item">
+                                        <span class="event-time">10:15:00</span>
+                                        <span>Batch started</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="hmi-footer">
+            <div class="status-bar">
+                <span class="status-item">
+                    <span class="status-dot"></span>
+                    Recipe Engine Connected
+                </span>
+                <span id="clock">--:--:--</span>
+            </div>
+            <div>ISA-88 Batch Control</div>
+        </footer>
+    </div>
+
+    <script src="../assets/js/simulator.js"></script>
+    <script>
+        setInterval(() => {
+            document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+        }, 1000);
+
+        // Simulate elapsed time update
+        let elapsed = 92 * 60 + 15; // 1:32:15 in seconds
+        setInterval(() => {
+            elapsed++;
+            const h = Math.floor(elapsed / 3600);
+            const m = Math.floor((elapsed % 3600) / 60);
+            const s = elapsed % 60;
+            document.getElementById('batch-elapsed').textContent =
+                `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }, 1000);
+    </script>
+</body>
+</html>

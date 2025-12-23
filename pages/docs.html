@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation | Konomi Industrial Engine</title>
+    <link rel="stylesheet" href="../assets/css/isa101.css">
+    <style>
+        .docs-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: var(--spacing-lg);
+        }
+        .docs-nav {
+            position: sticky;
+            top: var(--spacing-md);
+        }
+        .docs-nav-section {
+            margin-bottom: var(--spacing-md);
+        }
+        .docs-nav-title {
+            font-weight: 500;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        .docs-nav-links {
+            list-style: none;
+        }
+        .docs-nav-links a {
+            display: block;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .docs-nav-links a:hover,
+        .docs-nav-links a.active {
+            background: var(--bg-highlight);
+            color: var(--text-primary);
+        }
+        .docs-content {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: var(--spacing-xl);
+        }
+        .docs-content h1 {
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--border);
+        }
+        .docs-content h2 {
+            margin-top: var(--spacing-xl);
+            margin-bottom: var(--spacing-md);
+        }
+        .docs-content h3 {
+            margin-top: var(--spacing-lg);
+            margin-bottom: var(--spacing-sm);
+        }
+        .docs-content p {
+            margin-bottom: var(--spacing-md);
+            line-height: 1.6;
+        }
+        .docs-content ul, .docs-content ol {
+            margin-bottom: var(--spacing-md);
+            padding-left: var(--spacing-lg);
+        }
+        .docs-content li {
+            margin-bottom: var(--spacing-xs);
+        }
+        .docs-content code {
+            background: var(--bg-input);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+        }
+        .docs-content pre {
+            background: var(--bg-input);
+            padding: var(--spacing-md);
+            border-radius: 4px;
+            overflow-x: auto;
+            margin-bottom: var(--spacing-md);
+        }
+        .docs-content pre code {
+            background: none;
+            padding: 0;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin: var(--spacing-lg) 0;
+        }
+        .feature-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: var(--spacing-md);
+        }
+        .feature-icon {
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-sm);
+        }
+        .standard-badge {
+            display: inline-block;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-right: var(--spacing-xs);
+            margin-bottom: var(--spacing-xs);
+        }
+        @media (max-width: 768px) {
+            .docs-layout {
+                grid-template-columns: 1fr;
+            }
+            .docs-nav {
+                position: static;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hmi-container">
+        <header class="hmi-header">
+            <h1>📚 Documentation</h1>
+            <nav class="hmi-nav">
+                <a href="../index.html">Home</a>
+                <a href="overview.html">Overview</a>
+                <a href="alarms.html">Alarms</a>
+                <a href="trends.html">Trends</a>
+            </nav>
+        </header>
+
+        <main class="hmi-main">
+            <div class="docs-layout">
+                <nav class="docs-nav">
+                    <div class="panel">
+                        <div class="panel-body">
+                            <div class="docs-nav-section">
+                                <div class="docs-nav-title">Getting Started</div>
+                                <ul class="docs-nav-links">
+                                    <li><a href="#overview" class="active">Overview</a></li>
+                                    <li><a href="#architecture">Architecture</a></li>
+                                    <li><a href="#standards">Standards</a></li>
+                                </ul>
+                            </div>
+                            <div class="docs-nav-section">
+                                <div class="docs-nav-title">HMI Screens</div>
+                                <ul class="docs-nav-links">
+                                    <li><a href="#hmi-levels">View Levels</a></li>
+                                    <li><a href="#navigation">Navigation</a></li>
+                                    <li><a href="#colors">Color System</a></li>
+                                </ul>
+                            </div>
+                            <div class="docs-nav-section">
+                                <div class="docs-nav-title">Core Modules</div>
+                                <ul class="docs-nav-links">
+                                    <li><a href="#tags">TagDB</a></li>
+                                    <li><a href="#equipment">Equipment</a></li>
+                                    <li><a href="#recipes">Recipes</a></li>
+                                    <li><a href="#alarms">Alarms</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+
+                <div class="docs-content">
+                    <h1 id="overview">Konomi Industrial Engine</h1>
+
+                    <p>
+                        Konomi is an ISA-compliant industrial automation framework designed for
+                        building modern HMI/SCADA applications. It follows industry standards
+                        for batch control, alarm management, and human-machine interface design.
+                    </p>
+
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">🏷️</div>
+                            <h4>TagDB</h4>
+                            <p>3D tag database with multiple providers</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">⚙️</div>
+                            <h4>Equipment</h4>
+                            <p>S88 hierarchy with PackML states</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">📜</div>
+                            <h4>Recipes</h4>
+                            <p>S88 batch control procedures</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🚨</div>
+                            <h4>Alarms</h4>
+                            <p>ISA-18.2 lifecycle management</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">📈</div>
+                            <h4>Historian</h4>
+                            <p>Compressed timeseries storage</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🖥️</div>
+                            <h4>HMI</h4>
+                            <p>ISA-101 compliant views</p>
+                        </div>
+                    </div>
+
+                    <h2 id="standards">Standards Compliance</h2>
+
+                    <p>Konomi implements the following industrial standards:</p>
+
+                    <div style="margin: var(--spacing-md) 0;">
+                        <span class="standard-badge">ISA-88 Batch</span>
+                        <span class="standard-badge">ISA-95 Integration</span>
+                        <span class="standard-badge">ISA-101 HMI</span>
+                        <span class="standard-badge">ISA-18.2 Alarms</span>
+                        <span class="standard-badge">PackML States</span>
+                        <span class="standard-badge">OPC-UA</span>
+                        <span class="standard-badge">MQTT</span>
+                    </div>
+
+                    <h3>ISA-88 (Batch Control)</h3>
+                    <p>
+                        Equipment hierarchy: Enterprise → Site → Area → Process Cell → Unit → Equipment Module → Control Module.
+                        Recipe hierarchy: General → Site → Master → Control recipes.
+                    </p>
+
+                    <h3>ISA-101 (HMI Design)</h3>
+                    <p>
+                        Gray backgrounds to reduce eye fatigue. Color conveys meaning only.
+                        Layered navigation from overview to detail. Situational awareness prioritized.
+                    </p>
+
+                    <h3>ISA-18.2 (Alarm Management)</h3>
+                    <p>
+                        Alarm lifecycle: NORMAL → UNACK_ALARM → ACK_ALARM → RTN_UNACK → NORMAL.
+                        Priority levels 1-4. Rationalization and metrics support.
+                    </p>
+
+                    <h2 id="hmi-levels">HMI View Levels</h2>
+
+                    <ul>
+                        <li><strong>L1 - Plant Overview:</strong> Enterprise-wide KPIs, site status</li>
+                        <li><strong>L2 - Area View:</strong> Process area with equipment layout</li>
+                        <li><strong>L3 - Unit Faceplate:</strong> Individual unit control interface</li>
+                        <li><strong>L4 - Detail Popup:</strong> Parameter and diagnostic details</li>
+                        <li><strong>L5 - Trends:</strong> Historical data visualization</li>
+                    </ul>
+
+                    <h2 id="colors">ISA-101 Color System</h2>
+
+                    <table class="alarm-table">
+                        <tr><th>State</th><th>Color</th><th>Meaning</th></tr>
+                        <tr><td>Normal</td><td style="color: #707070;">Gray (#707070)</td><td>Inactive, normal operation</td></tr>
+                        <tr><td>Running</td><td style="color: #4caf50;">Green (#4CAF50)</td><td>Active, in operation</td></tr>
+                        <tr><td>Fault</td><td style="color: #f44336;">Red (#F44336)</td><td>Fault, requires attention</td></tr>
+                        <tr><td>Warning</td><td style="color: #ff9800;">Amber (#FF9800)</td><td>Warning condition</td></tr>
+                        <tr><td>Maintenance</td><td style="color: #2196f3;">Blue (#2196F3)</td><td>Maintenance mode</td></tr>
+                    </table>
+
+                    <h2 id="architecture">Architecture</h2>
+
+                    <pre><code>konomi_industrial/
+├── tags/           # TagDB and providers (β)
+├── equipment/      # S88 model with PackML (δ)
+├── recipe/         # Batch control engine (ε)
+├── alarms/         # ISA-18.2 management (ζ)
+├── historian/      # Timeseries storage (η)
+├── hmi/            # ISA-101 views (γ)
+├── comm/           # OPC-UA, MQTT (θ)
+└── api/            # REST/WebSocket</code></pre>
+
+                    <h2>Quick Links</h2>
+                    <ul>
+                        <li><a href="../CHANGELOG.md">Changelog</a></li>
+                        <li><a href="https://github.com/teslasolar/Promptka">GitHub Repository</a></li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+
+        <footer class="hmi-footer">
+            <div>Konomi Industrial Engine Documentation</div>
+            <div>v0.1.0</div>
+        </footer>
+    </div>
+
+    <script src="../assets/js/simulator.js"></script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trends | Konomi HMI</title>
+    <link rel="stylesheet" href="../assets/css/isa101.css">
+    <style>
+        .trend-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+        .time-range-btns {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+        .time-btn {
+            padding: var(--spacing-xs) var(--spacing-md);
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .time-btn.active {
+            background: var(--bg-highlight);
+            color: var(--text-primary);
+            border-color: var(--color-running);
+        }
+        .trend-chart-container {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-md);
+        }
+        .trend-chart {
+            height: 400px;
+            background: var(--bg-input);
+            border-radius: 4px;
+            position: relative;
+        }
+        .trend-chart canvas {
+            width: 100%;
+            height: 100%;
+        }
+        .trend-legend {
+            display: flex;
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            cursor: pointer;
+        }
+        .legend-color {
+            width: 20px;
+            height: 4px;
+            border-radius: 2px;
+        }
+        .legend-item.disabled {
+            opacity: 0.4;
+        }
+        .tag-selector {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: var(--spacing-md);
+        }
+        .tag-search {
+            width: 100%;
+            padding: var(--spacing-sm);
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-md);
+        }
+        .tag-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .tag-option {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .tag-option:hover {
+            background: var(--bg-highlight);
+        }
+        .tag-option input {
+            accent-color: var(--color-running);
+        }
+        .cursor-values {
+            position: absolute;
+            top: var(--spacing-md);
+            right: var(--spacing-md);
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: var(--spacing-sm);
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+        }
+        .export-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+    </style>
+</head>
+<body>
+    <div class="hmi-container">
+        <header class="hmi-header">
+            <h1>📈 Trends</h1>
+            <nav class="hmi-nav">
+                <a href="../index.html">Home</a>
+                <a href="overview.html">Overview</a>
+                <a href="area.html">Area</a>
+                <a href="alarms.html">Alarms</a>
+                <a href="trends.html" class="active">Trends</a>
+            </nav>
+        </header>
+
+        <main class="hmi-main">
+            <div class="trend-controls">
+                <div class="time-range-btns">
+                    <button class="time-btn" data-range="1">1 min</button>
+                    <button class="time-btn" data-range="5">5 min</button>
+                    <button class="time-btn active" data-range="10">10 min</button>
+                    <button class="time-btn" data-range="30">30 min</button>
+                    <button class="time-btn" data-range="60">1 hour</button>
+                    <button class="time-btn" data-range="480">8 hours</button>
+                    <button class="time-btn" data-range="1440">24 hours</button>
+                </div>
+                <div class="flex gap-1">
+                    <button class="btn">⏸ Pause</button>
+                    <button class="btn export-btn">📥 Export CSV</button>
+                </div>
+            </div>
+
+            <div class="grid-4" style="grid-template-columns: 1fr 250px;">
+                <div class="trend-chart-container">
+                    <div class="trend-chart">
+                        <canvas id="main-trend"></canvas>
+                        <div class="cursor-values" id="cursor-values">
+                            <div>Time: <span id="cursor-time">--:--:--</span></div>
+                            <div id="cursor-tag-values"></div>
+                        </div>
+                    </div>
+                    <div class="trend-legend" id="trend-legend">
+                        <div class="legend-item" data-tag="Plant1/Area1/Reactor1/Temperature/PV">
+                            <span class="legend-color" style="background: #4caf50;"></span>
+                            <span>Temperature (°C)</span>
+                        </div>
+                        <div class="legend-item" data-tag="Plant1/Area1/Reactor1/Pressure/PV">
+                            <span class="legend-color" style="background: #2196f3;"></span>
+                            <span>Pressure (bar)</span>
+                        </div>
+                        <div class="legend-item" data-tag="Plant1/Area1/Reactor1/Level/PV">
+                            <span class="legend-color" style="background: #ff9800;"></span>
+                            <span>Level (%)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tag-selector">
+                    <h3 class="mb-1">Tags</h3>
+                    <input type="text" class="tag-search" placeholder="Search tags...">
+                    <div class="tag-list" id="tag-list">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Values Table -->
+            <div class="panel mt-2">
+                <div class="panel-header">
+                    <span class="panel-title">Current Values</span>
+                </div>
+                <div class="panel-body">
+                    <table class="alarm-table">
+                        <thead>
+                            <tr>
+                                <th>Tag</th>
+                                <th>Value</th>
+                                <th>Min (10m)</th>
+                                <th>Max (10m)</th>
+                                <th>Avg (10m)</th>
+                                <th>Quality</th>
+                            </tr>
+                        </thead>
+                        <tbody id="values-table">
+                            <tr>
+                                <td>Reactor1/Temperature</td>
+                                <td class="tag-value"><span data-tag="Plant1/Area1/Reactor1/Temperature/PV">--</span> °C</td>
+                                <td>42.3 °C</td>
+                                <td>98.7 °C</td>
+                                <td>68.2 °C</td>
+                                <td><span class="quality-indicator quality-good"></span>Good</td>
+                            </tr>
+                            <tr>
+                                <td>Reactor1/Pressure</td>
+                                <td class="tag-value"><span data-tag="Plant1/Area1/Reactor1/Pressure/PV">--</span> bar</td>
+                                <td>2.1 bar</td>
+                                <td>3.8 bar</td>
+                                <td>2.9 bar</td>
+                                <td><span class="quality-indicator quality-good"></span>Good</td>
+                            </tr>
+                            <tr>
+                                <td>Reactor1/Level</td>
+                                <td class="tag-value"><span data-tag="Plant1/Area1/Reactor1/Level/PV">--</span> %</td>
+                                <td>45.0 %</td>
+                                <td>82.5 %</td>
+                                <td>63.7 %</td>
+                                <td><span class="quality-indicator quality-good"></span>Good</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <footer class="hmi-footer">
+            <div class="status-bar">
+                <span class="status-item">
+                    <span class="status-dot"></span>
+                    Historian Connected
+                </span>
+                <span id="clock">--:--:--</span>
+            </div>
+            <div>Konomi Historian | Swinging Door Compression</div>
+        </footer>
+    </div>
+
+    <script src="../assets/js/simulator.js"></script>
+    <script>
+        setInterval(() => {
+            document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+        }, 1000);
+
+        let timeRange = 10; // minutes
+        const colors = ['#4caf50', '#2196f3', '#ff9800', '#e91e63', '#9c27b0', '#00bcd4'];
+        const selectedTags = [
+            'Plant1/Area1/Reactor1/Temperature/PV',
+            'Plant1/Area1/Reactor1/Pressure/PV',
+            'Plant1/Area1/Reactor1/Level/PV'
+        ];
+
+        // Time range buttons
+        document.querySelectorAll('.time-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                timeRange = parseInt(btn.dataset.range);
+                drawChart();
+            };
+        });
+
+        // Tag list
+        function populateTagList() {
+            const tags = simulator.getAllTags();
+            const list = document.getElementById('tag-list');
+            list.innerHTML = tags.map((tag, i) => `
+                <label class="tag-option">
+                    <input type="checkbox" ${selectedTags.includes(tag.path) ? 'checked' : ''} data-path="${tag.path}">
+                    <span>${tag.path.split('/').slice(-2).join('/')}</span>
+                </label>
+            `).join('');
+
+            list.querySelectorAll('input').forEach(cb => {
+                cb.onchange = () => {
+                    if (cb.checked && !selectedTags.includes(cb.dataset.path)) {
+                        selectedTags.push(cb.dataset.path);
+                    } else if (!cb.checked) {
+                        const idx = selectedTags.indexOf(cb.dataset.path);
+                        if (idx > -1) selectedTags.splice(idx, 1);
+                    }
+                    updateLegend();
+                    drawChart();
+                };
+            });
+        }
+
+        function updateLegend() {
+            const legend = document.getElementById('trend-legend');
+            legend.innerHTML = selectedTags.map((path, i) => {
+                const tag = simulator.getTag(path);
+                const name = path.split('/').slice(-2).join('/');
+                return `
+                    <div class="legend-item" data-tag="${path}">
+                        <span class="legend-color" style="background: ${colors[i % colors.length]};"></span>
+                        <span>${name} (${tag?.unit || ''})</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Main chart
+        const canvas = document.getElementById('main-trend');
+        const ctx = canvas.getContext('2d');
+
+        function drawChart() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            const padding = { left: 60, right: 20, top: 20, bottom: 40 };
+            const w = canvas.width - padding.left - padding.right;
+            const h = canvas.height - padding.top - padding.bottom;
+
+            // Clear
+            ctx.fillStyle = '#1e1e1e';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Grid
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+
+            // Horizontal grid lines
+            for (let i = 0; i <= 5; i++) {
+                const y = padding.top + (h / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding.left, y);
+                ctx.lineTo(canvas.width - padding.right, y);
+                ctx.stroke();
+            }
+
+            // Vertical grid lines (time)
+            for (let i = 0; i <= 10; i++) {
+                const x = padding.left + (w / 10) * i;
+                ctx.beginPath();
+                ctx.moveTo(x, padding.top);
+                ctx.lineTo(x, canvas.height - padding.bottom);
+                ctx.stroke();
+            }
+
+            // Draw each tag's data
+            selectedTags.forEach((path, tagIndex) => {
+                const history = simulator.getHistory(path, timeRange);
+                if (history.length < 2) return;
+
+                const tag = simulator.getTag(path);
+                const minVal = tag?.min || 0;
+                const maxVal = tag?.max || 100;
+
+                ctx.strokeStyle = colors[tagIndex % colors.length];
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+
+                history.forEach((point, i) => {
+                    const x = padding.left + (w / (history.length - 1)) * i;
+                    const y = padding.top + h - ((point.value - minVal) / (maxVal - minVal)) * h;
+
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.stroke();
+            });
+
+            // Y-axis labels
+            ctx.fillStyle = '#999';
+            ctx.font = '11px Arial';
+            ctx.textAlign = 'right';
+            for (let i = 0; i <= 5; i++) {
+                const y = padding.top + (h / 5) * i;
+                const val = 100 - (i * 20); // Assuming 0-100 range
+                ctx.fillText(val.toString(), padding.left - 8, y + 4);
+            }
+
+            // X-axis labels
+            ctx.textAlign = 'center';
+            const now = new Date();
+            for (let i = 0; i <= 5; i++) {
+                const x = padding.left + (w / 5) * i;
+                const time = new Date(now - (timeRange * 60000 * (5 - i) / 5));
+                ctx.fillText(time.toLocaleTimeString(), x, canvas.height - 10);
+            }
+        }
+
+        // Legend toggle
+        document.getElementById('trend-legend').addEventListener('click', (e) => {
+            const item = e.target.closest('.legend-item');
+            if (item) {
+                item.classList.toggle('disabled');
+                drawChart();
+            }
+        });
+
+        populateTagList();
+        updateLegend();
+        drawChart();
+
+        // Auto-refresh
+        setInterval(drawChart, 2000);
+    </script>
+</body>
+</html>

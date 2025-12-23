@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alarm Summary | Konomi HMI</title>
+    <link rel="stylesheet" href="../assets/css/isa101.css">
+    <style>
+        .alarm-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+        .alarm-counts {
+            display: flex;
+            gap: var(--spacing-lg);
+        }
+        .alarm-count {
+            text-align: center;
+        }
+        .alarm-count-value {
+            font-size: 2rem;
+            font-weight: 500;
+        }
+        .alarm-count-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .alarm-filters {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+        .filter-btn {
+            padding: var(--spacing-xs) var(--spacing-md);
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .filter-btn.active {
+            background: var(--bg-highlight);
+            color: var(--text-primary);
+            border-color: var(--text-secondary);
+        }
+        .alarm-table-container {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .alarm-table {
+            margin: 0;
+        }
+        .alarm-row {
+            cursor: pointer;
+        }
+        .alarm-row:hover {
+            background: var(--bg-highlight);
+        }
+        .alarm-row.unack td:first-child {
+            border-left: 3px solid var(--color-fault);
+        }
+        .alarm-row.ack td:first-child {
+            border-left: 3px solid var(--color-warning);
+        }
+        .alarm-message {
+            max-width: 300px;
+        }
+        .alarm-detail {
+            display: none;
+            background: var(--bg-main);
+            padding: var(--spacing-md);
+        }
+        .alarm-detail.show {
+            display: block;
+        }
+        .alarm-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--spacing-md);
+        }
+        .ack-btn {
+            background: var(--color-warning);
+            color: #000;
+            border: none;
+            padding: var(--spacing-xs) var(--spacing-md);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .ack-btn:hover {
+            background: #e68a00;
+        }
+        .shelve-btn {
+            background: var(--color-maint);
+            color: #fff;
+            border: none;
+            padding: var(--spacing-xs) var(--spacing-md);
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: var(--spacing-sm);
+        }
+        .no-alarms {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-secondary);
+        }
+        .no-alarms-icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-md);
+        }
+    </style>
+</head>
+<body>
+    <div class="hmi-container">
+        <header class="hmi-header">
+            <h1>🚨 Alarm Summary</h1>
+            <nav class="hmi-nav">
+                <a href="../index.html">Home</a>
+                <a href="overview.html">Overview</a>
+                <a href="area.html">Area</a>
+                <a href="alarms.html" class="active">Alarms</a>
+                <a href="trends.html">Trends</a>
+            </nav>
+        </header>
+
+        <main class="hmi-main">
+            <div class="alarm-header">
+                <div class="alarm-counts">
+                    <div class="alarm-count">
+                        <div class="alarm-count-value text-danger" id="count-unack">0</div>
+                        <div class="alarm-count-label">Unacknowledged</div>
+                    </div>
+                    <div class="alarm-count">
+                        <div class="alarm-count-value text-warning" id="count-ack">0</div>
+                        <div class="alarm-count-label">Acknowledged</div>
+                    </div>
+                    <div class="alarm-count">
+                        <div class="alarm-count-value" id="count-total">0</div>
+                        <div class="alarm-count-label">Total Active</div>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn btn-primary" id="ack-all-btn">
+                        ✓ Acknowledge All
+                    </button>
+                </div>
+            </div>
+
+            <div class="alarm-filters">
+                <button class="filter-btn active" data-filter="all">All</button>
+                <button class="filter-btn" data-filter="unack">Unacknowledged</button>
+                <button class="filter-btn" data-filter="p1">P1 Emergency</button>
+                <button class="filter-btn" data-filter="p2">P2 High</button>
+                <button class="filter-btn" data-filter="p3">P3 Medium</button>
+                <button class="filter-btn" data-filter="p4">P4 Low</button>
+            </div>
+
+            <div class="alarm-table-container">
+                <table class="alarm-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">Pri</th>
+                            <th style="width: 100px;">State</th>
+                            <th>Tag</th>
+                            <th>Type</th>
+                            <th>Message</th>
+                            <th>Time In</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alarm-table-body">
+                        <!-- Alarms populated by JS -->
+                    </tbody>
+                </table>
+                <div class="no-alarms" id="no-alarms">
+                    <div class="no-alarms-icon">✓</div>
+                    <div>No active alarms</div>
+                    <div class="text-muted mt-1">System operating normally</div>
+                </div>
+            </div>
+
+            <!-- Alarm History -->
+            <div class="panel mt-2">
+                <div class="panel-header">
+                    <span class="panel-title">Alarm History (Last 24 hours)</span>
+                </div>
+                <div class="panel-body">
+                    <table class="alarm-table">
+                        <thead>
+                            <tr>
+                                <th>Pri</th>
+                                <th>Tag</th>
+                                <th>Message</th>
+                                <th>Time In</th>
+                                <th>Time Ack</th>
+                                <th>Time Out</th>
+                                <th>Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody id="alarm-history-body">
+                            <tr>
+                                <td><span class="priority-badge priority-2">2</span></td>
+                                <td>Reactor1/Temperature</td>
+                                <td>Temperature high warning</td>
+                                <td>10:15:22</td>
+                                <td>10:16:45</td>
+                                <td>10:18:03</td>
+                                <td>2m 41s</td>
+                            </tr>
+                            <tr>
+                                <td><span class="priority-badge priority-3">3</span></td>
+                                <td>Tank1/Level</td>
+                                <td>Level low</td>
+                                <td>09:42:11</td>
+                                <td>09:43:00</td>
+                                <td>09:45:30</td>
+                                <td>3m 19s</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Alarm Statistics -->
+            <div class="grid-3 mt-2">
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">By Priority</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="flex flex-between mb-1">
+                            <span><span class="priority-badge priority-1">1</span> Emergency</span>
+                            <span>0</span>
+                        </div>
+                        <div class="flex flex-between mb-1">
+                            <span><span class="priority-badge priority-2">2</span> High</span>
+                            <span>1</span>
+                        </div>
+                        <div class="flex flex-between mb-1">
+                            <span><span class="priority-badge priority-3">3</span> Medium</span>
+                            <span>2</span>
+                        </div>
+                        <div class="flex flex-between">
+                            <span><span class="priority-badge priority-4">4</span> Low</span>
+                            <span>0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">By Area</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="flex flex-between mb-1">
+                            <span>Process Area 1</span>
+                            <span>2</span>
+                        </div>
+                        <div class="flex flex-between mb-1">
+                            <span>Packaging</span>
+                            <span>1</span>
+                        </div>
+                        <div class="flex flex-between">
+                            <span>Utilities</span>
+                            <span>0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <span class="panel-title">24h Statistics</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="flex flex-between mb-1">
+                            <span>Total Alarms</span>
+                            <span>47</span>
+                        </div>
+                        <div class="flex flex-between mb-1">
+                            <span>Avg Response</span>
+                            <span>1m 23s</span>
+                        </div>
+                        <div class="flex flex-between">
+                            <span>Max Active</span>
+                            <span>5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="hmi-footer">
+            <div class="status-bar">
+                <span class="status-item">
+                    <span class="status-dot"></span>
+                    Alarm Server Connected
+                </span>
+                <span id="clock">--:--:--</span>
+            </div>
+            <div>ISA-18.2 Alarm Management</div>
+        </footer>
+    </div>
+
+    <script src="../assets/js/simulator.js"></script>
+    <script>
+        setInterval(() => {
+            document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+        }, 1000);
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                updateAlarmTable(btn.dataset.filter);
+            };
+        });
+
+        function updateAlarmTable(filter = 'all') {
+            const tbody = document.getElementById('alarm-table-body');
+            const noAlarms = document.getElementById('no-alarms');
+            let alarms = simulator.getActiveAlarms();
+
+            // Apply filter
+            if (filter === 'unack') {
+                alarms = alarms.filter(a => a.state === 'unack');
+            } else if (filter.startsWith('p')) {
+                const priority = parseInt(filter.substring(1));
+                alarms = alarms.filter(a => a.priority === priority);
+            }
+
+            // Update counts
+            const allAlarms = simulator.getActiveAlarms();
+            document.getElementById('count-unack').textContent =
+                allAlarms.filter(a => a.state === 'unack' || a.state === 'rtn_unack').length;
+            document.getElementById('count-ack').textContent =
+                allAlarms.filter(a => a.state === 'ack').length;
+            document.getElementById('count-total').textContent = allAlarms.length;
+
+            if (alarms.length === 0) {
+                tbody.innerHTML = '';
+                noAlarms.style.display = 'block';
+                return;
+            }
+
+            noAlarms.style.display = 'none';
+            tbody.innerHTML = alarms.map(alarm => `
+                <tr class="alarm-row ${alarm.state}" data-id="${alarm.id}">
+                    <td><span class="priority-badge priority-${alarm.priority}">${alarm.priority}</span></td>
+                    <td><span class="alarm-state ${alarm.state}">${alarm.state.toUpperCase()}</span></td>
+                    <td>${alarm.tag.split('/').slice(-2).join('/')}</td>
+                    <td>${alarm.type}</td>
+                    <td class="alarm-message">${alarm.message}</td>
+                    <td>${alarm.timestamp ? formatTimestamp(alarm.timestamp) : '--'}</td>
+                    <td>
+                        ${alarm.state === 'unack' || alarm.state === 'rtn_unack' ?
+                            `<button class="ack-btn" onclick="ackAlarm('${alarm.id}')">ACK</button>` : ''}
+                        <button class="shelve-btn" onclick="shelveAlarm('${alarm.id}')">Shelve</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function ackAlarm(id) {
+            simulator.acknowledgeAlarm(id, 'operator');
+            updateAlarmTable();
+        }
+
+        function shelveAlarm(id) {
+            alert('Alarm shelved for 8 hours');
+        }
+
+        document.getElementById('ack-all-btn').onclick = () => {
+            simulator.getActiveAlarms()
+                .filter(a => a.state === 'unack' || a.state === 'rtn_unack')
+                .forEach(a => simulator.acknowledgeAlarm(a.id, 'operator'));
+            updateAlarmTable();
+        };
+
+        // Subscribe to alarm updates
+        simulator.subscribe('alarms', () => {
+            const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+            updateAlarmTable(activeFilter);
+        });
+
+        updateAlarmTable();
+    </script>
+</body>
+</html>
